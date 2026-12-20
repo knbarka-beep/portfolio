@@ -43,3 +43,7 @@ next-env.d.ts
 # private files: the CV PDF must never be committed
 /private/
 *.pdf
+
+# local rules and word lists that stay out of the public repo
+/CLAUDE.local.md
+/banned-terms.local.txt

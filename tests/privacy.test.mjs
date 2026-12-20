@@ -2,7 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { repoFiles } from "./helpers.mjs";
+import { execSync } from "node:child_process";
+import { content, repoFiles, strings } from "./helpers.mjs";
 
 const binary = /\.(png|jpe?g|webp|avif|ico|gif|woff2?)$/i;
 const email = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
@@ -28,4 +29,25 @@ test("no email addresses or phone numbers in repo files", () => {
     }
   }
   assert.deepEqual(hits, []);
+});
+
+test("no eight-digit number without spaces in the text", () => {
+  for (const [lang, value] of Object.entries(content)) {
+    for (const [path, text] of strings(value)) assert.ok(!/(?<![\d.,])\d{8}(?!\d)/.test(text), `${lang} ${path}`);
+  }
+});
+
+// GitHub itself commits merges made on the website with its own noreply address.
+test("every commit uses a GitHub noreply address", () => {
+  const addresses = execSync("git log --format=%ae%n%ce", { encoding: "utf8" }).split("\n").filter(Boolean);
+  assert.deepEqual(addresses.filter((a) => !/(@users\.noreply\.github\.com|^noreply@github\.com)$/.test(a)), []);
+});
+
+test("no analytics package and no cookie code", () => {
+  const { dependencies, devDependencies } = JSON.parse(readFileSync("package.json", "utf8"));
+  const packages = Object.keys({ ...dependencies, ...devDependencies });
+  assert.deepEqual(packages.filter((p) => /analytics|speed-insights|gtag|posthog|plausible/i.test(p)), []);
+  for (const file of repoFiles().filter((f) => /^(app|components|lib)\/.*\.tsx?$|^proxy\.ts$/.test(f))) {
+    assert.ok(!/document\.cookie|cookies\b\(|\.cookies\b|set-cookie|googletagmanager/i.test(readFileSync(file, "utf8")), file);
+  }
 });

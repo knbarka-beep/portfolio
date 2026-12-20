@@ -48,5 +48,6 @@ Every number comes from that project's README or case sheet. `docs/numbers.md` l
 
 ## Tests
 
-- `npm test`: no PDF tracked or built; same keys in all three languages; every project number listed with a source; no phone number or email address in the repo; no em dashes; banned words absent; Ria only in Experience; the CV route with right, wrong and missing codes; the language choice for `/`.
+- `npm test`: no PDF tracked or built; same keys in all three languages; every project number listed with a source; no phone number or email address in the repo; no em dashes; banned words absent; Ria only in Experience; the CV route with right, wrong and missing codes; the language choice for `/`; commit addresses are noreply; no analytics or cookie code.
+- `node scripts/check.mjs` runs lint, typecheck, build and test in one go.
 - `npm run qa` (after `npm run build`): opens the site in headless Microsoft Edge, takes screenshots, and checks redirects, links, keyboard use, the dialog, 375 px width, Open Graph images and console errors.

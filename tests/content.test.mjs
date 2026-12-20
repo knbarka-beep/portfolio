@@ -1,8 +1,8 @@
 // Text rules for all three languages.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { content, shape, strings } from "./helpers.mjs";
+import { existsSync, readFileSync } from "node:fs";
+import { content, repoFiles, shape, strings } from "./helpers.mjs";
 
 const langs = ["en", "da", "no"];
 
@@ -50,11 +50,15 @@ test("Ria and the KYC job appear only in Experience, never on project pages", ()
   }
 });
 
-test("no master thesis or ECIT", () => {
+// The terms live in a gitignored file, one regular expression per line, so the public repo does not name them.
+test("no terms from the local banned list", (t) => {
+  const list = "banned-terms.local.txt";
+  if (!existsSync(list)) return t.skip(`${list} not found; local banned terms not checked`);
+  const terms = readFileSync(list, "utf8").split("\n").map((l) => l.trim()).filter(Boolean);
+  assert.ok(terms.length, `${list} is empty`);
+  const banned = new RegExp(terms.join("|"), "i");
   for (const lang of langs) {
-    for (const [path, text] of strings(content[lang])) {
-      assert.ok(!/ECIT|master'?s? thesis|masteroppgave|speciale|kandidatafhandling/i.test(text), `${lang} ${path}`);
-    }
+    for (const [path, text] of strings(content[lang])) assert.ok(!banned.test(text), `${lang} ${path}`);
   }
 });
 
@@ -86,5 +90,13 @@ test("no work permit line", () => {
     for (const [path, text] of strings(content[lang])) {
       assert.ok(!/work permit|right to work|arbejdstilladelse|arbeidstillatelse|statsborger/i.test(text), `${lang} ${path}`);
     }
+  }
+});
+
+test("text written outside content/ has no dashes and never names Ria or KYC", () => {
+  for (const file of repoFiles().filter((f) => /^(app|components|lib)\/.*\.tsx?$/.test(f))) {
+    const text = readFileSync(file, "utf8");
+    assert.ok(!/[—–]/.test(text), `${file} contains an em or en dash`);
+    assert.ok(!/\bRia\b|Euronet|\bKYC\b/.test(text), `${file} names Ria or KYC`);
   }
 });
