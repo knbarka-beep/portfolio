@@ -39,7 +39,7 @@ function Section({
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={alt ? "bg-bg-alt" : "bg-bg"}>
-      <div data-reveal className="mx-auto grid max-w-[1080px] gap-6 px-4 py-16 sm:px-6 md:grid-cols-[200px_1fr] md:gap-12 md:py-24">
+      <div data-reveal className="mx-auto grid max-w-[1080px] gap-6 px-4 py-16 sm:px-6 md:grid-cols-[260px_1fr] md:gap-12 md:py-24">
         <h2 id={`${id}-title`} className="text-[28px] font-semibold md:text-[32px]">
           {title}
         </h2>
@@ -116,18 +116,21 @@ export default async function CvPage({ params }: PageProps<"/[lang]">) {
               <a href="#projects" className="pill pill-primary">
                 {t.hero.seeProjects}
               </a>
-              <CvButton lang={lang} labels={t.cvDialog} buttonLabel={t.hero.fullCv} available={available} linkedin={links.linkedin} newTabLabel={t.nav.newTab} />
-              <ExternalLink
-                href={links.linkedin}
-                newTabLabel={t.nav.newTab}
-                icon={false}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-text hover:bg-bg-alt"
-              >
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" />
-                </svg>
-                <span className="sr-only">{t.hero.linkedin}</span>
-              </ExternalLink>
+              {/* Grouped so the LinkedIn icon never wraps onto a line by itself. */}
+              <div className="flex items-center gap-3">
+                <CvButton lang={lang} labels={t.cvDialog} buttonLabel={t.hero.fullCv} available={available} linkedin={links.linkedin} newTabLabel={t.nav.newTab} />
+                <ExternalLink
+                  href={links.linkedin}
+                  newTabLabel={t.nav.newTab}
+                  icon={false}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-text hover:bg-bg-alt"
+                >
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" />
+                  </svg>
+                  <span className="sr-only">{t.hero.linkedin}</span>
+                </ExternalLink>
+              </div>
             </div>
           </div>
           <div className="mx-auto w-full max-w-[460px] lg:max-w-none">
@@ -142,19 +145,21 @@ export default async function CvPage({ params }: PageProps<"/[lang]">) {
           <h2 id="projects-title" data-reveal className="text-[28px] font-semibold md:text-[32px]">
             {t.projectStrip.heading}
           </h2>
-          <ul className="mt-8 grid gap-6 md:grid-cols-3">
+          <ul className="mt-8 grid gap-6 lg:grid-cols-3">
             {projectSlugs.map((slug) => {
               const p = t.projects[slug];
               return (
                 <li key={slug} data-reveal>
-                  <Link href={`/${lang}/projects/${slug}`} className="card group flex h-full flex-col overflow-hidden p-3">
-                    <Shot slug={slug} alt="" sizes="(min-width: 768px) 340px, 92vw" />
-                    <div className="flex flex-1 flex-col px-2 pb-2 pt-5">
+                  <Link href={`/${lang}/projects/${slug}`} className="card group flex h-full flex-col overflow-hidden p-3 md:flex-row md:items-start lg:flex-col lg:items-stretch">
+                    <div className="md:w-[45%] md:shrink-0 lg:w-auto">
+                      <Shot slug={slug} alt="" sizes="(min-width: 768px) 340px, 92vw" />
+                    </div>
+                    <div className="flex flex-1 flex-col px-2 pb-2 pt-5 md:pl-5 md:pt-2 lg:pl-2 lg:pt-5">
                       <h3 className="text-[21px] font-semibold">{projects[slug].name}</h3>
                       <p className="mt-1 text-[14px] text-muted">
                         {t.projectStrip.forWhom}: {p.forWhom}
                       </p>
-                      <p className="mt-3 text-[15px] tabular-nums">{p.cardFinding}</p>
+                      <p className="mt-3 text-[15px]">{p.cardFinding}</p>
                     </div>
                   </Link>
                 </li>
